@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NegociAgro — Marketplace do Campo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,400;12..96,600;12..96,800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c-bg:        #0d1a0f;
+      --c-surface:   #111e13;
+      --c-card:      #162819;
+      --c-card-alt:  #1b3020;
+      --c-border:    #253d28;
+      --c-green:     #2d6a4f;
+      --c-green-mid: #40916c;
+      --c-green-lit: #52b788;
+      --c-green-glow:#74c69d;
+      --c-gold:      #c9951a;
+      --c-gold-lit:  #e8b040;
+      --c-text:      #e4ede5;
+      --c-muted:     #6e9474;
+      --c-dim:       #3f5e43;
+      --f-display:   'Bricolage Grotesque', sans-serif;
+      --f-body:      'DM Sans', sans-serif;
+      --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 22px;
+      --nav-h: 56px;
+      --tab-h: 62px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--f-body);
+      background: var(--c-bg);
+      color: var(--c-text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+      padding-top: var(--nav-h);
+      padding-bottom: var(--tab-h);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: var(--f-body); }
+    img { display: block; max-width: 100%; }
+    input, select, textarea {
+      font-family: var(--f-body); font-size: 16px;
+      background: var(--c-surface); border: 1.5px solid var(--c-border);
+      border-radius: var(--r-sm); color: var(--c-text);
+      padding: 12px 14px; width: 100%; outline: none;
+      transition: border-color .18s;
+      -webkit-appearance: none; appearance: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--c-green-lit); }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e9474' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+    /* ── SVG ICONS inline helper ── */
+    .ico { display: inline-flex; align-items: center; justify-content: center; }
+
+    /* ══════════════════════════════════════
+       TOPBAR
+    ══════════════════════════════════════ */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+      z-index: 100; background: rgba(11,22,13,.97); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--c-border);
+      display: flex; align-items: center; padding: 0 14px; gap: 10px;
+    }
+    .topbar-hamburger {
+      background: none; border: none; color: var(--c-text);
+      padding: 8px; cursor: pointer; flex-shrink: 0; border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topbar-logo {
+      font-family: var(--f-display); font-weight: 800; font-size: 17px;
+      color: var(--c-green-lit); letter-spacing: -0.3px; white-space: nowrap; flex-shrink: 0;
+    }
+    .topbar-search {
+      flex: 1; position: relative; min-width: 0;
+    }
+    .topbar-search input {
+      padding: 9px 12px 9px 36px; height: 38px; font-size: 14px;
+      border-radius: 20px; border-color: transparent; background: var(--c-card);
+    }
+    .topbar-search input:focus { border-color: var(--c-green-lit); background: var(--c-surface); }
+    .topbar-search .si {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; color: var(--c-muted);
+    }
+    .topbar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--c-green); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; flex-shrink: 0; cursor: pointer;
+      border: 1.5px solid var(--c-green-mid);
+    }
+
+    /* ══════════════════════════════════════
+       BOTTOM NAV
+    ══════════════════════════════════════ */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--tab-h);
+      z-index: 100; background: rgba(14,24,16,.98); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--c-border);
+      display: flex; align-items: stretch;
+    }
+    .bn-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; cursor: pointer;
+      color: var(--c-dim); font-size: 10px; font-weight: 500;
+      border: none; background: none; padding: 0; position: relative; transition: color .15s;
+    }
+    .bn-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .bn-item.active { color: var(--c-green-lit); }
+    .bn-item.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 2px; background: var(--c-green-lit); border-radius: 0 0 2px 2px; }
+    .bn-badge { position: absolute; top: 7px; right: calc(50% - 16px); background: var(--c-gold); color: #0d1a0f; font-size: 9px; font-weight: 800; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    /* ══════════════════════════════════════
+       SIDEBAR (drawer)
+    ══════════════════════════════════════ */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px;
+      z-index: 200; background: var(--c-surface);
+      border-right: 1px solid var(--c-border);
+      display: flex; flex-direction: column;
+      transform: translateX(-100%); transition: transform .26s cubic-bezier(.4,0,.2,1);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { padding: 20px 18px 16px; border-bottom: 1px solid var(--c-border); }
+    .logo-mark { font-family: var(--f-display); font-weight: 800; font-size: 19px; color: var(--c-green-lit); }
+    .logo-sub  { font-size: 10px; color: var(--c-muted); font-weight: 300; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 2px; }
+    .nav-section { padding: 14px 14px 2px; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--c-dim); }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; margin: 1px 8px; border-radius: var(--r-sm);
+      color: var(--c-muted); font-size: 14px; font-weight: 400;
+      cursor: pointer; transition: background .13s, color .13s;
+      border: none; background: transparent; width: calc(100% - 16px); text-align: left;
+      min-height: 44px;
+    }
+    .nav-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .nav-item:hover  { background: var(--c-card); color: var(--c-text); }
+    .nav-item.active { background: rgba(82,183,136,.12); color: var(--c-green-lit); font-weight: 500; }
+    .nav-badge { margin-left: auto; background: var(--c-gold); color: #0d1a0f; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; }
+    .sidebar-footer { margin-top: auto; padding: 14px 12px; border-top: 1px solid var(--c-border); }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; min-height: 44px; }
+    .user-chip:hover { background: var(--c-card); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--c-green); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; color: #e4ede5; }
+    .user-name { font-size: 13px; font-weight: 500; }
+    .user-role { font-size: 11px; color: var(--c-muted); }
+
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 190; }
+    .overlay.open { display: block; }
+
+    /* ══════════════════════════════════════
+       LAYOUT / PAGE
+    ══════════════════════════════════════ */
+    .page { padding: 16px 14px 28px; }
+    #view { min-height: calc(100vh - var(--nav-h) - var(--tab-h)); }
+
+    /* ══════════════════════════════════════
+       COMPONENTS
+    ══════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; border-radius: var(--r-md); font-size: 14px; font-weight: 500;
+      padding: 11px 20px; transition: all .16s; cursor: pointer;
+      font-family: var(--f-body); white-space: nowrap; min-height: 44px; letter-spacing: .1px;
+    }
+    .btn-primary   { background: var(--c-green-mid); color: #fff; }
+    .btn-primary:active   { background: var(--c-green-lit); }
+    .btn-secondary { background: var(--c-card); color: var(--c-text); border: 1.5px solid var(--c-border); }
+    .btn-secondary:active { border-color: var(--c-green-lit); }
+    .btn-ghost     { background: transparent; color: var(--c-muted); }
+    .btn-ghost:active { color: var(--c-text); }
+    .btn-gold      { background: var(--c-gold); color: #0d1a0f; font-weight: 600; }
+    .btn-gold:active { background: var(--c-gold-lit); }
+    .btn-sm  { padding: 8px 14px; font-size: 13px; border-radius: var(--r-sm); min-height: 44px; }
+    .btn-full { width: 100%; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+    .badge-green { background: rgba(82,183,136,.13);  color: var(--c-green-glow); border: 1px solid rgba(82,183,136,.25); }
+    .badge-gold  { background: rgba(201,149,26,.14);  color: var(--c-gold-lit);   border: 1px solid rgba(201,149,26,.28); }
+    .badge-dim   { background: rgba(63,94,67,.25);    color: var(--c-muted);      border: 1px solid var(--c-border); }
+    .badge-blue  { background: rgba(99,179,237,.1);   color: #93c5fd;             border: 1px solid rgba(99,179,237,.22);}
+
+    .card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: 16px; }
+
+    .page-title { font-family: var(--f-display); font-weight: 800; font-size: 23px; line-height: 1.15; letter-spacing: -0.3px; }
+    .page-sub   { color: var(--c-muted); font-size: 13px; margin-top: 3px; }
+    .page-header { margin-bottom: 18px; }
+    .page-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-listing { display: flex; flex-direction: column; gap: 10px; }
+
+    .stat-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: 14px; }
+    .stat-card svg { width: 18px; height: 18px; stroke: var(--c-green-lit); fill: none; stroke-width: 1.7; stroke-linecap: round; margin-bottom: 6px; }
+    .stat-label { font-size: 10px; color: var(--c-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .8px; }
+    .stat-value { font-family: var(--f-display); font-size: 24px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+    .stat-delta { font-size: 11px; color: var(--c-green-lit); margin-top: 2px; }
+
+    /* ── LISTING CARD ── */
+    .listing-card {
+      background: var(--c-card); border: 1px solid var(--c-border);
+      border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: row; transition: border-color .18s;
+      min-height: 100px;
+    }
+    .listing-card:active { border-color: var(--c-green-lit); opacity: .93; }
+    .listing-img {
+      width: 110px; min-width: 110px;
+      aspect-ratio: 1 / 1;
+      background: var(--c-card-alt);
+      display: block; overflow: hidden; position: relative; flex-shrink: 0;
+    }
+    .listing-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: center 65%;
+      display: block; transition: opacity .3s;
+    }
+    .listing-img::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 40%; background: linear-gradient(to top, rgba(13,26,15,.5) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .listing-img .img-placeholder {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--c-card-alt);
+    }
+    .listing-img .img-placeholder svg { width: 36px; height: 36px; stroke: var(--c-dim); fill: none; stroke-width: 1.3; }
+    .listing-body { padding: 12px 13px; flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .listing-price { font-family: var(--f-display); font-size: 18px; font-weight: 800; color: var(--c-gold); line-height: 1.1; }
+    .listing-price small { font-size: 10px; font-weight: 400; color: var(--c-muted); font-family: var(--f-body); }
+    .listing-name { font-family: var(--f-display); font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .listing-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .listing-loc  { font-size: 11px; color: var(--c-muted); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+    .listing-loc svg { width: 11px; height: 11px; stroke: var(--c-dim); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+
+    /* ── PHOTO HERO (animal detail) ── */
+    .photo-hero {
+      width: 100%; height: 260px; border-radius: var(--r-xl);
+      overflow: hidden; position: relative; background: var(--c-card);
+      border: 1px solid var(--c-border);
+    }
+    .photo-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; display: block; }
+    .photo-hero .ph-placeholder {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(160deg, var(--c-card-alt), var(--c-card));
+    }
+    .photo-hero .ph-placeholder svg { width: 48px; height: 48px; stroke: var(--c-dim); fill: none; stroke-width: 1.2; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-pill { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 20px; padding: 10px 16px; font-size: 13px; color: var(--c-muted); cursor: pointer; white-space: nowrap; min-height: 44px; transition: all .14s; }
+    .filter-pill.active { background: rgba(82,183,136,.13); border-color: var(--c-green-lit); color: var(--c-green-lit); font-weight: 500; }
+
+    /* ── FORM ── */
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 500; color: var(--c-muted); letter-spacing: .2px; }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--c-border); margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 10px 14px; font-size: 13px; color: var(--c-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .14s; }
+    .tab.active { color: var(--c-green-lit); border-bottom-color: var(--c-green-lit); font-weight: 500; }
+
+    /* ── TABLE ── */
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--c-dim); padding: 8px 10px; border-bottom: 1px solid var(--c-border); }
+    .table td { padding: 12px 10px; font-size: 13px; border-bottom: 1px solid rgba(37,61,40,.5); vertical-align: middle; }
+    .table tr:hover td { background: rgba(22,40,25,.7); }
+
+    /* ── TIMELINE ── */
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item { display: flex; gap: 12px; padding: 0 0 20px; position: relative; }
+    .tl-item::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 1.5px; background: var(--c-border); }
+    .tl-item:last-child::before { display: none; }
+    .tl-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--c-card); border: 1.5px solid var(--c-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tl-dot svg { width: 13px; height: 13px; stroke: var(--c-muted); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    .tl-dot.green { border-color: var(--c-green-lit); }
+    .tl-dot.green svg { stroke: var(--c-green-lit); }
+    .tl-dot.gold  { border-color: var(--c-gold); }
+    .tl-dot.gold svg { stroke: var(--c-gold); }
+    .tl-body { flex: 1; }
+    .tl-date { font-size: 11px; color: var(--c-muted); margin-bottom: 2px; }
+    .tl-text { font-size: 13px; line-height: 1.5; }
+
+    /* ── PROGRESS ── */
+    .progress-bar { height: 4px; background: var(--c-border); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--c-green-mid), var(--c-green-glow)); border-radius: 3px; }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--c-muted); margin-bottom: 14px; overflow: hidden; }
+    .breadcrumb a { cursor: pointer; white-space: nowrap; }
+    .breadcrumb a:hover { color: var(--c-green-lit); }
+    .breadcrumb span { color: var(--c-dim); }
+    .breadcrumb .current { color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ── HERO ── */
+    .hero-band {
+      border-radius: var(--r-xl); margin-bottom: 18px; overflow: hidden;
+      position: relative;
+    }
+    .hero-bg {
+      width: 100%; height: 200px; object-fit: cover; display: block;
+      object-position: center 70%;
+      filter: brightness(.42) saturate(.7) contrast(1.05);
+    }
+    .hero-content {
+      position: absolute; inset: 0; padding: 20px 18px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      background: linear-gradient(to top, rgba(8,20,10,.92) 0%, rgba(8,20,10,.55) 45%, rgba(8,20,10,.10) 100%);
+    }
+    .hero-content h1 { font-family: var(--f-display); font-size: 24px; font-weight: 200; line-height: 1.2; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+    .hero-content h1 strong { font-weight: 800; color: var(--c-green-glow); text-shadow: 0 0 20px rgba(116,198,157,.35); }
+    .hero-content p { color: rgba(255,255,255,.75); font-size: 13px; margin-top: 6px; line-height: 1.5; }
+    .hero-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+    /* ── SECTION ── */
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-title { font-family: var(--f-display); font-size: 16px; font-weight: 700; }
+
+    /* ── DETAIL ── */
+    .detail-layout { display: flex; flex-direction: column; gap: 14px; }
+    .detail-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .spec-box { text-align: center; background: var(--c-surface); border-radius: var(--r-md); padding: 10px 8px; }
+    .spec-label { font-size: 10px; color: var(--c-muted); text-transform: uppercase; letter-spacing: .6px; }
+    .spec-value { font-weight: 600; font-size: 14px; margin-top: 3px; }
+    .price-box { background: var(--c-card); border: 1px solid rgba(201,149,26,.35); border-radius: var(--r-xl); padding: 16px; }
+    .price-label { font-size: 12px; color: var(--c-muted); }
+    .price-value { font-family: var(--f-display); font-size: 32px; font-weight: 800; color: var(--c-gold); line-height: 1.1; margin: 4px 0; }
+    .vendor-chip { display: flex; gap: 12px; align-items: center; }
+    .vname { font-weight: 600; font-size: 14px; }
+    .vloc  { font-size: 12px; color: var(--c-muted); margin-top: 1px; }
+    .vrate { font-size: 12px; margin-top: 1px; color: var(--c-muted); }
+    .security-tip { background: rgba(82,183,136,.05); border: 1px solid rgba(82,183,136,.18); border-radius: var(--r-md); padding: 12px; font-size: 12px; color: var(--c-muted); }
+
+    /* ── ANIMAL CTA BAR (mobile sticky) ── */
+    .animal-cta-bar {
+      position: fixed; bottom: var(--tab-h); left: 0; right: 0; z-index: 90;
+      background: rgba(14,24,16,.97); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--c-border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cta-price { font-family: var(--f-display); font-size: 20px; font-weight: 800; color: var(--c-gold); line-height: 1; }
+    .cta-price span { font-size: 12px; color: var(--c-muted); font-family: var(--f-body); font-weight: 400; }
+    .cta-qty { font-size: 11px; color: var(--c-muted); margin-top: 2px; }
+    @media (min-width: 768px) { .animal-cta-bar { display: none; } }
+
+    /* ── TOAST ── */
+    #toast { position: fixed; bottom: calc(var(--tab-h) + 12px); right: 12px; z-index: 9999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; max-width: calc(100vw - 24px); }
+    .toast-msg { background: var(--c-card); border: 1px solid var(--c-green-lit); color: var(--c-text); padding: 10px 14px; border-radius: var(--r-md); font-size: 13px; box-shadow: 0 4px 20px rgba(0,0,0,.4); animation: toastIn .22s ease; pointer-events: all; }
+    @keyframes toastIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── MODAL (bottom sheet) ── */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 500; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-xl) var(--r-xl) 0 0; width: 100%; max-height: 88vh; overflow-y: auto; padding: 8px 18px 36px; animation: modalUp .22s ease; position: relative; }
+    @keyframes modalUp { from { transform: translateY(24px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    .modal-handle { width: 32px; height: 3.5px; background: var(--c-border); border-radius: 2px; margin: 10px auto 16px; }
+    .modal-title { font-family: var(--f-display); font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--c-muted); font-size: 20px; cursor: pointer; padding: 6px; line-height: 1; }
+
+    /* ── WPP FLOAT ── */
+    .wpp-float { position: fixed; bottom: calc(var(--tab-h) + 14px); right: 14px; z-index: 150; width: 50px; height: 50px; background: #1fbe5e; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 18px rgba(31,190,94,.38); cursor: pointer; border: none; transition: transform .18s; }
+    .wpp-float:active { transform: scale(.92); }
+    .wpp-float svg { width: 26px; height: 26px; fill: #fff; }
+
+    /* ── STEPPER ── */
+    .stepper { display: flex; align-items: center; margin-bottom: 24px; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .step-circle { width: 28px; height: 28px; border-radius: 50%; background: var(--c-surface); border: 1.5px solid var(--c-border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--c-muted); transition: all .2s; }
+    .step.active .step-circle { background: var(--c-green-mid); border-color: var(--c-green-mid); color: #fff; }
+    .step.done .step-circle { background: var(--c-green); border-color: var(--c-green); color: #fff; }
+    .step-label { font-size: 10px; color: var(--c-muted); white-space: nowrap; }
+    .step.active .step-label { color: var(--c-green-lit); font-weight: 500; }
+    .step-line { flex: 1; height: 1.5px; background: var(--c-border); margin: 0 6px; margin-bottom: 14px; }
+
+    /* ── FAQ ── */
+    .faq-item { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 8px; }
+    .faq-q { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; font-weight: 500; font-size: 14px; gap: 10px; min-height: 44px; }
+    .faq-a { padding: 0 16px 14px; color: var(--c-muted); font-size: 13px; line-height: 1.7; display: none; }
+    .faq-arrow { color: var(--c-muted); font-size: 16px; flex-shrink: 0; transition: transform .18s; }
+
+    /* ── CONTACT CARD ── */
+    .contact-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: 14px; margin-bottom: 10px; }
+    .contact-card.unread { border-color: rgba(82,183,136,.5); }
+
+    /* ══════════════════════════════════════
+       DESKTOP ≥ 768px
+    ══════════════════════════════════════ */
+    @media (min-width: 768px) {
+      :root { --nav-h: 60px; --tab-h: 0px; }
+      body { padding-bottom: 0; padding-left: 240px; }
+      .bottom-nav { display: none; }
+      .sidebar { transform: translateX(0); position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 50; }
+      .overlay { display: none !important; }
+      .topbar { left: 240px; padding: 0 24px; }
+      .topbar-logo { display: none; }
+      .topbar-hamburger { display: none; }
+      .page { padding: 24px 28px 48px; }
+      .grid-listing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .listing-card { flex-direction: column; }
+      .listing-img { width: 100%; min-width: unset; aspect-ratio: 16 / 9; }
+      .grid-2 { gap: 14px; }
+      .hero-bg { height: 260px; }
+      .hero-content h1 { font-size: 32px; }
+      .hero-actions { flex-direction: row; }
+      .detail-layout { flex-direction: row; align-items: flex-start; }
+      .detail-main  { flex: 1; }
+      .detail-aside { width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+      .photo-hero { height: 300px; }
+      .detail-specs { grid-template-columns: repeat(4, 1fr); }
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal { border-radius: var(--r-xl); max-width: 480px; }
+      .modal-handle { display: none; }
+      .wpp-float { bottom: 24px; right: 24px; }
+      #toast { bottom: 24px; right: 24px; }
+      .page-title { font-size: 26px; }
+      .stat-value { font-size: 28px; }
+      .form-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+      .grid-dash  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .grid-region { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    @media (min-width: 1200px) {
+      .grid-listing { grid-template-columns: repeat(4, 1fr); }
+      .listing-name { font-size: 13px; white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- WPP Float -->
+<button class="wpp-float" id="wppFloat" style="display:none" onclick="openWpp()">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.86L.057 23.887a.5.5 0 00.609.61l6.098-1.48A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.002-1.37l-.36-.213-3.624.88.906-3.535-.235-.374A9.818 9.818 0 1112 21.818z"/></svg>
+</button>
+
+<!-- MODAL WPP -->
+<div class="modal-backdrop" id="wppModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeWpp()">✕</button>
+    <div class="modal-title">Contato do vendedor</div>
+    <div id="wppInfo" style="background:var(--c-surface);border-radius:var(--r-md);padding:14px;margin-bottom:16px;border:1px solid var(--c-border)"></div>
+    <button class="btn btn-primary btn-full" onclick="goWpp()">Abrir WhatsApp</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeWpp()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ──────────── SIDEBAR ──────────── -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">NegociAgro</div>
+    <div class="logo-sub">Marketplace do Campo</div>
+  </div>
+  <div class="nav-section">Descobrir</div>
+  <button class="nav-item" data-route="home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg> Início</button>
+  <button class="nav-item" data-route="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Buscar Animais</button>
+  <button class="nav-item" data-route="mapa"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> Por Região</button>
+  <div class="nav-section">Minha Conta</div>
+  <button class="nav-item" data-route="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Painel</button>
+  <button class="nav-item" data-route="meus-anuncios"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Meus Anúncios <span class="nav-badge">4</span></button>
+  <button class="nav-item" data-route="cadastrar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Novo Anúncio</button>
+  <button class="nav-item" data-route="contatos"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Contatos <span class="nav-badge">3</span></button>
+  <div class="nav-section">Config</div>
+  <button class="nav-item" data-route="perfil"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Perfil</button>
+  <button class="nav-item" data-route="ajuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Ajuda & FAQ</button>
+  <div class="sidebar-footer">
+    <div class="user-chip" onclick="navigate('perfil')">
+      <div class="avatar">JR</div>
+      <div><div class="user-name">João Raimundo</div><div class="user-role">Vendedor · Tabira/PE</div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ──────────── TOPBAR ──────────── -->
+<header class="topbar">
+  <button class="topbar-hamburger" onclick="openSidebar()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="topbar-logo">NegociAgro</div>
+  <div class="topbar-search">
+    <span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    <input type="text" placeholder="Buscar animais, raça, cidade…" id="globalSearch" oninput="handleSearch(this.value)" />
+  </div>
+  <div class="topbar-avatar" onclick="navigate('perfil')">JR</div>
+</header>
+
+<!-- ──────────── BOTTOM NAV ──────────── -->
+<nav class="bottom-nav">
+  <button class="bn-item" data-route="home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Início</button>
+  <button class="bn-item" data-route="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Buscar</button>
+  <button class="bn-item" data-route="cadastrar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Anunciar</button>
+  <button class="bn-item" data-route="contatos"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Contatos<span class="bn-badge">3</span></button>
+  <button class="bn-item" data-route="perfil"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</button>
+</nav>
+
+<div id="view"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   FOTOS REAIS — Unsplash (sem chave de API)
+   Cada ID é uma foto real curada para o contexto agro
+   ══════════════════════════════════════════ */
+const PHOTOS = {
+  nelore_garrote:  'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&q=80&fit=crop',
+  vaca_leiteira:   'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600&q=80&fit=crop',
+  bode_boer:       'imgs/bode_boer.jpg',
+  touro_angus:     'imgs/touro_angus.jpg',
+  ovelha_santa:    'imgs/ovelha_santa.jpg',
+  bezerra_nelore:  'imgs/bezerra_nelore.jpg',
+  cabrito_srd:     'imgs/cabrito_srd.jpg',
+  novilha_braford: 'imgs/novilha_braford.jpg',
+  hero_campo:      'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=900&q=70&fit=crop',
+  sertao_field:    'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=900&q=70&fit=crop',
+};
+
+/* Fallback SVG para quando imagem não carrega */
+const IMG_FALLBACK = `<div class="img-placeholder"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>`;
+
+function imgFallback(el) {
+  el.style.display = 'none';
+  el.parentElement.innerHTML += IMG_FALLBACK;
+}
+function imgTag(src, alt, cls='') {
+  const clsAttr = cls ? ` class="${cls}"` : '';
+  return `<img src="${src}" alt="${alt}"${clsAttr} loading="lazy" onerror="imgFallback(this)">`;
+}
+
+/* ══════════════════════════════════════════
+   DADOS MOCKADOS
+   ══════════════════════════════════════════ */
+const ANIMAIS = [
+  { id:1, nome:"Garrote Nelore — Lote 12 cab.", especie:"Bovino", raca:"Nelore", sexo:"Macho", idade:"18 meses", peso:"380 kg", quantidade:12, preco:3800, unidade:"cabeça", cidade:"Tabira", estado:"PE", vendedor_id:1, descricao:"Lote de 12 garrotes Nelore selecionados, criação a pasto com suplementação mineral. Todos vacinados contra Aftosa, Brucelose e Raiva. GTA disponível. Pronto para engorda. Aceito troca por bezerra parida.", foto: PHOTOS.nelore_garrote, status:"ativo", criado_em:"28/05/2026", visualizacoes:143, contatos:7, tags:["Nelore","Garrote","Lote","Vacinado"], certificado:false },
+  { id:2, nome:"Vaca Girolando 1/2 sangue", especie:"Bovino", raca:"Girolando", sexo:"Fêmea", idade:"4 anos", peso:"480 kg", quantidade:1, preco:5200, unidade:"cabeça", cidade:"Petrolina", estado:"PE", vendedor_id:2, descricao:"Vaca Girolando 1/2 sangue, produção de 18L/dia na melhor lactação. Parida há 45 dias com bezerro ao pé. Mansa, fácil de ordenhar. Documentação e vacinas em dia.", foto: PHOTOS.vaca_leiteira, status:"ativo", criado_em:"01/06/2026", visualizacoes:89, contatos:3, tags:["Girolando","Leiteira","Com cria","Vacinada"], certificado:true },
+  { id:3, nome:"Bodes Boer F1 — Lote 30 cab.", especie:"Caprino", raca:"Boer F1", sexo:"Misto", idade:"8–14 meses", peso:"28–35 kg", quantidade:30, preco:620, unidade:"cabeça", cidade:"Juazeiro", estado:"BA", vendedor_id:3, descricao:"Lote de 30 cabeças Boer x SRD para corte. Peso médio 30 kg, excelente conformação de carcaça, alta conversão alimentar. Todos vacinados e vermifugados. Nota fiscal disponível.", foto: PHOTOS.bode_boer, status:"ativo", criado_em:"20/05/2026", visualizacoes:201, contatos:12, tags:["Boer","Corte","Lote","NF disponível"], certificado:false },
+  { id:4, nome:"Tourinho Angus Puro — Reprodutor", especie:"Bovino", raca:"Angus", sexo:"Macho", idade:"24 meses", peso:"520 kg", quantidade:1, preco:9500, unidade:"cabeça", cidade:"Jataí", estado:"GO", vendedor_id:4, descricao:"Tourinho Angus puro de origem, registro ABCAC. DEPs excelentes para fertilidade e ganho de peso. Criado a pasto com suplementação proteica. Ideal para cruzamento industrial.", foto: PHOTOS.touro_angus, status:"ativo", criado_em:"05/06/2026", visualizacoes:67, contatos:4, tags:["Angus","Reprodutor","Registro","Puro"], certificado:true },
+  { id:5, nome:"Ovelhas Santa Inês — Lote 20", especie:"Ovino", raca:"Santa Inês", sexo:"Fêmea", idade:"2–4 anos", peso:"45–60 kg", quantidade:20, preco:980, unidade:"cabeça", cidade:"Patos", estado:"PB", vendedor_id:1, descricao:"Lote de 20 ovelhas Santa Inês adaptadas ao semiárido. 14 prenhas confirmadas. Manejo extensivo em caatinga nativa. Preço negociável para lote completo.", foto: PHOTOS.ovelha_santa, status:"ativo", criado_em:"08/06/2026", visualizacoes:54, contatos:2, tags:["Santa Inês","Prenhes","Semiárido","Lote"], certificado:false },
+  { id:6, nome:"Bezerra Nelore desmamada — 6 cab.", especie:"Bovino", raca:"Nelore", sexo:"Fêmea", idade:"7 meses", peso:"160 kg", quantidade:6, preco:2100, unidade:"cabeça", cidade:"Rio Verde", estado:"GO", vendedor_id:5, descricao:"6 bezerras Nelore desmamadas para recria e reposição de rebanho. Pais com DEPs comprovados. Vacinação em dia.", foto: PHOTOS.bezerra_nelore, status:"ativo", criado_em:"10/06/2026", visualizacoes:38, contatos:1, tags:["Nelore","Bezerra","Desmame","Recria"], certificado:false },
+  { id:7, nome:"Cabritos SRD — 40 cab. para abate", especie:"Caprino", raca:"SRD", sexo:"Macho", idade:"4–6 meses", peso:"12–16 kg", quantidade:40, preco:280, unidade:"cabeça", cidade:"Mossoró", estado:"RN", vendedor_id:3, descricao:"40 cabritos SRD prontos para abate. Peso médio 14 kg. Criados soltos na caatinga. Entregamos no frigorífico parceiro. Nota fiscal disponível.", foto: PHOTOS.cabrito_srd, status:"ativo", criado_em:"09/06/2026", visualizacoes:312, contatos:18, tags:["SRD","Abate","Caatinga","NF disponível"], certificado:false },
+  { id:8, nome:"Novilhas Braford — Lote 8 cab.", especie:"Bovino", raca:"Braford", sexo:"Fêmea", idade:"18 meses", peso:"310 kg", quantidade:8, preco:4200, unidade:"cabeça", cidade:"Mineiros", estado:"GO", vendedor_id:4, descricao:"8 novilhas Braford selecionadas, aptas para cobrição. Filhas de touros de alta performance. Ótima rusticidade e aptidão maternal. Criadas a pasto.", foto: PHOTOS.novilha_braford, status:"ativo", criado_em:"03/06/2026", visualizacoes:77, contatos:5, tags:["Braford","Novilha","Cobrição","Pasto"], certificado:true },
+];
+
+const VENDEDORES = [
+  { id:1, nome:"João Raimundo Ferreira", apelido:"João Raimundo", cidade:"Tabira", estado:"PE", telefone:"+55 87 98765-4321", desde:"mar/2026", avaliacao:4.8, avaliacoes:23, bio:"Criador há 25 anos no Sertão do Pajeú. Especializado em Nelore e Santa Inês. Rebanho com BPA (Boas Práticas Agropecuárias). Entrego em todo o Nordeste. GTA em dia.", anuncios:4, vendas:31, verificado:true, foto:"JR" },
+  { id:2, nome:"Maria das Dores Silva", apelido:"Dores Silva", cidade:"Petrolina", estado:"PE", telefone:"+55 87 99234-5678", desde:"abr/2026", avaliacao:4.6, avaliacoes:11, bio:"Pequena produtora leiteira no Vale do São Francisco. Girolando adaptado ao semiárido.", anuncios:2, vendas:14, verificado:true, foto:"MD" },
+  { id:3, nome:"Antônio Severino Costa", apelido:"Toinho Costa", cidade:"Juazeiro", estado:"BA", telefone:"+55 74 98111-2233", desde:"fev/2026", avaliacao:4.9, avaliacoes:47, bio:"Maior criador de caprinos e ovinos do Norte da Bahia. Rebanho acima de 800 cabeças. Fornecedor de frigoríficos. NF em todas as vendas.", anuncios:7, vendas:89, verificado:true, foto:"TC" },
+  { id:4, nome:"Rodrigo Braga Vilela", apelido:"Braga", cidade:"Jataí", estado:"GO", telefone:"+55 64 99876-5432", desde:"jan/2026", avaliacao:4.7, avaliacoes:19, bio:"Pecuarista de corte em Goiás há 18 anos. Genética Angus e Braford para cruzamento industrial. Rebanho com 1.200+ matrizes.", anuncios:5, vendas:42, verificado:false, foto:"RB" },
+  { id:5, nome:"Claudivaldo Mendonça", apelido:"Claudivaldo", cidade:"Rio Verde", estado:"GO", telefone:"+55 64 98543-2100", desde:"mai/2026", avaliacao:4.4, avaliacoes:6, bio:"Produtor em Rio Verde. Bezerros de recria Nelore a pasto nativo e cultivado.", anuncios:2, vendas:8, verificado:false, foto:"CM" },
+];
+
+const CONTATOS = [
+  { id:1, animal_id:1, nome:"Paulo Vieira", empresa:"Fazenda Boa Vista", cidade:"Recife/PE", quando:"há 2h", mensagem:"Boa tarde. Tenho interesse nos 12 garrotes. Qual o menor preço para lote fechado? Tenho transporte próprio.", lido:false },
+  { id:2, animal_id:1, nome:"Marcos Souza", empresa:null, cidade:"Caruaru/PE", quando:"há 5h", mensagem:"Consigo pegar 6 cabeças ou tem que ser o lote todo?", lido:false },
+  { id:3, animal_id:5, nome:"Fazenda Três Irmãos", empresa:"Fazenda Três Irmãos", cidade:"Serra Talhada/PE", quando:"ontem", mensagem:"Quero as 20 ovelhas. Vocês fazem frete para Serra Talhada?", lido:true },
+];
+
+/* ══════════════════════════════════════
+   ROUTER
+   ══════════════════════════════════════ */
+let searchQuery = '';
+let activeFilter = 'Todos';
+
+function navigate(route, params={}) {
+  window.location.hash = params.id ? `#/${route}/${params.id}` : `#/${route}`;
+  closeSidebar();
+}
+function parseRoute() {
+  const h = window.location.hash.replace('#/','') || 'home';
+  const p = h.split('/');
+  return { route: p[0], id: p[1] ? parseInt(p[1]) : null };
+}
+function render() {
+  const { route, id } = parseRoute();
+  document.querySelectorAll('[data-route]').forEach(el => {
+    const r = el.dataset.route;
+    el.classList.toggle('active', r===route || (r==='buscar' && (route==='animal'||route==='vendedor')));
+  });
+  document.getElementById('wppFloat').style.display = route==='animal' ? 'flex' : 'none';
+  const map = { home:renderHome, buscar:renderBuscar, animal:()=>renderAnimal(id), vendedor:()=>renderVendedor(id), dashboard:renderDashboard, 'meus-anuncios':renderMeusAnuncios, cadastrar:renderCadastrar, contatos:renderContatos, perfil:renderPerfil, mapa:renderMapa, ajuda:renderAjuda };
+  document.getElementById('view').innerHTML = (map[route]||renderHome)();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('load', render);
+
+/* ══════════════════════════════════════
+   HELPERS
+   ══════════════════════════════════════ */
+const fmt = v => 'R$ '+v.toLocaleString('pt-BR');
+const ga = id => ANIMAIS.find(a=>a.id===id);
+const gv = id => VENDEDORES.find(v=>v.id===id);
+const getMeus = () => ANIMAIS.filter(a=>[1,5].includes(a.id));
+const stars = n => '★'.repeat(Math.floor(n))+(n%1>=.5?'½':'');
+
+const pinSVG = `<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+const eyeSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+function listingCard(a) {
+  return `
+  <div class="listing-card" onclick="navigate('animal',{id:${a.id}})">
+    <div class="listing-img" style="position:relative">
+      ${imgTag(a.foto, a.nome)}
+      ${a.certificado?`<div style="position:absolute;top:6px;right:6px"><span class="badge badge-gold" style="font-size:10px;backdrop-filter:blur(6px);background:rgba(201,149,26,.85)">Verificado</span></div>`:''}
+    </div>
+    <div class="listing-body">
+      <div class="listing-price">${fmt(a.preco)} <small>/${a.unidade}</small></div>
+      <div class="listing-name">${a.nome}</div>
+      <div class="listing-meta">
+        <span class="badge badge-dim">${a.raca}</span>
+        <span class="badge badge-dim">${a.sexo}</span>
+        ${a.quantidade>1?`<span class="badge badge-blue">${a.quantidade} cab.</span>`:''}
+      </div>
+      <div class="listing-loc">${pinSVG} ${a.cidade}, ${a.estado}</div>
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════
+   VIEWS
+   ══════════════════════════════════════ */
+function renderHome() {
+  return `<div class="page">
+    <div class="hero-band">
+      <img class="hero-bg" src="${PHOTOS.sertao_field}" alt="Campo do sertão" onerror="this.parentElement.style.background='var(--c-card)'">
+      <div class="hero-content">
+        <h1>O <strong>mercado do campo</strong><br>na palma da mão</h1>
+        <p>Compre e venda animais direto do produtor. Nordeste e Centro-Oeste.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-full" onclick="navigate('buscar')">Buscar Animais</button>
+          <button class="btn btn-secondary btn-full" onclick="navigate('cadastrar')" style="border-color:rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.08)">Anunciar Gratuitamente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="stat-card"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><div class="stat-label">Animais</div><div class="stat-value">1.243</div><div class="stat-delta">↑ 87 essa semana</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><div class="stat-label">Produtores</div><div class="stat-value">384</div><div class="stat-delta">↑ 24 esse mês</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><div class="stat-label">Negócios</div><div class="stat-value">2.891</div><div class="stat-delta">↑ 142 este mês</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><div class="stat-label">Estados</div><div class="stat-value">14</div><div class="stat-delta">Nordeste + CO</div></div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">Anúncios em destaque</div>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('buscar')">Ver todos</button>
+    </div>
+    <div class="grid-listing">${ANIMAIS.slice(0,4).map(listingCard).join('')}</div>
+
+    <div style="background:linear-gradient(135deg,rgba(201,149,26,.1),rgba(45,106,79,.08));border:1px solid rgba(201,149,26,.22);border-radius:var(--r-xl);padding:20px;margin-top:22px;text-align:center">
+      <div style="font-family:var(--f-display);font-size:19px;font-weight:800;line-height:1.2">Anuncie sem custo adiantado</div>
+      <div style="color:var(--c-muted);font-size:13px;margin:6px 0 14px;line-height:1.5">Publicação gratuita. Pagamento de comissão apenas quando o negócio for fechado.</div>
+      <button class="btn btn-gold btn-full" onclick="navigate('cadastrar')">Criar meu anúncio agora</button>
+    </div>
+  </div>`;
+}
+
+function renderBuscar() {
+  const filters = ['Todos','Bovino','Caprino','Ovino'];
+  let lista = [...ANIMAIS];
+  if (searchQuery) { const q=searchQuery.toLowerCase(); lista=lista.filter(a=>a.nome.toLowerCase().includes(q)||a.raca.toLowerCase().includes(q)||a.cidade.toLowerCase().includes(q)||a.estado.toLowerCase().includes(q)||a.tags.some(t=>t.toLowerCase().includes(q))); }
+  if (activeFilter!=='Todos') lista=lista.filter(a=>a.especie===activeFilter);
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Buscar Animais</div><div class="page-sub">${lista.length} anúncio${lista.length!==1?'s':''} encontrado${lista.length!==1?'s':''}</div></div>
+    <div class="filter-bar">
+      ${filters.map(f=>`<span class="filter-pill ${activeFilter===f?'active':''}" onclick="setFilter('${f}')">${f}</span>`).join('')}
+    </div>
+    ${lista.length===0?`
+      <div style="text-align:center;padding:48px 16px;color:var(--c-muted)">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" style="margin:0 auto 12px;display:block;stroke:var(--c-dim)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div style="font-size:16px;font-weight:600;color:var(--c-text)">Nenhum resultado</div>
+        <div style="font-size:13px;margin-top:4px">Tente outros termos ou remova os filtros</div>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="clearSearch()">Limpar busca</button>
+      </div>`:`<div class="grid-listing">${lista.map(listingCard).join('')}</div>`}
+  </div>`;
+}
+
+function renderAnimal(id) {
+  const a=ga(id); if(!a) return '<div class="page"><p>Não encontrado.</p></div>';
+  const v=gv(a.vendedor_id);
+  return `<div class="page" style="padding-bottom:80px">
+    <div class="breadcrumb"><a onclick="navigate('buscar')">Buscar</a><span>›</span><span>${a.especie}</span><span>›</span><span class="current">${a.nome}</span></div>
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="photo-hero">
+          ${imgTag(a.foto, a.nome, '')}
+          <div class="ph-placeholder" id="ph${id}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h1 style="font-family:var(--f-display);font-size:20px;font-weight:800;margin-bottom:8px;line-height:1.2">${a.nome}</h1>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+            ${a.tags.map(t=>`<span class="badge badge-green">${t}</span>`).join('')}
+            ${a.certificado?'<span class="badge badge-gold">Verificado</span>':''}
+          </div>
+          <div class="detail-specs">
+            <div class="spec-box"><div class="spec-label">Espécie</div><div class="spec-value">${a.especie}</div></div>
+            <div class="spec-box"><div class="spec-label">Raça</div><div class="spec-value">${a.raca}</div></div>
+            <div class="spec-box"><div class="spec-label">Sexo</div><div class="spec-value">${a.sexo}</div></div>
+            <div class="spec-box"><div class="spec-label">Idade</div><div class="spec-value">${a.idade}</div></div>
+          </div>
+          <div style="margin-top:14px">
+            <div style="font-size:12px;font-weight:600;color:var(--c-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Descrição</div>
+            <p style="color:var(--c-muted);font-size:13px;line-height:1.75">${a.descricao}</p>
+          </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--c-border);display:flex;gap:14px;font-size:12px;color:var(--c-dim);flex-wrap:wrap">
+            <span>📍 ${a.cidade}, ${a.estado}</span>
+            <span>${a.visualizacoes} visualizações</span>
+            <span>${a.contatos} contatos</span>
+            <span>Publicado ${a.criado_em}</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-aside">
+        <div class="price-box">
+          <div class="price-label">Preço por ${a.unidade}</div>
+          <div class="price-value">${fmt(a.preco)}</div>
+          ${a.quantidade>1?`<div style="font-size:12px;color:var(--c-muted);margin-bottom:2px">Lote: ${a.quantidade} cab. &nbsp;·&nbsp; Total estimado: ${fmt(a.preco*a.quantidade)}</div>`:''}
+          <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="openWpp()">Entrar em contato via WhatsApp</button>
+          <button class="btn btn-secondary btn-full" style="margin-top:8px" onclick="showToast('Anúncio salvo nos favoritos.')">Salvar anúncio</button>
+          <p style="font-size:11px;color:var(--c-dim);text-align:center;margin-top:10px;line-height:1.5">A NegociAgro conecta comprador e vendedor.<br>Negocie diretamente, sem intermediários.</p>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="navigate('vendedor',{id:${v.id}})">
+          <div style="font-size:10px;color:var(--c-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600">Vendedor</div>
+          <div class="vendor-chip">
+            <div class="avatar" style="width:44px;height:44px;font-size:14px;flex-shrink:0;border:1.5px solid var(--c-border)">${v.foto}</div>
+            <div>
+              <div class="vname">${v.nome} ${v.verificado?'<span class="badge badge-gold" style="font-size:10px;padding:2px 6px">Verificado</span>':''}</div>
+              <div class="vloc">📍 ${v.cidade}, ${v.estado} &nbsp;·&nbsp; desde ${v.desde}</div>
+              <div class="vrate">${stars(v.avaliacao)} ${v.avaliacao} &nbsp;(${v.avaliacoes} avaliações)</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;gap:8px">
+            <div style="text-align:center;background:var(--c-surface);border-radius:var(--r-sm);padding:8px"><div style="font-size:17px;font-weight:700">${v.anuncios}</div><div style="font-size:11px;color:var(--c-muted)">Anúncios</div></div>
+            <div style="text-align:center;background:var(--c-surface);border-radius:var(--r-sm);padding:8px"><div style="font-size:17px;font-weight:700">${v.vendas}</div><div style="font-size:11px;color:var(--c-muted)">Vendas</div></div>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px">Ver perfil completo →</button>
+        </div>
+        <div class="security-tip">
+          <div style="font-weight:600;color:var(--c-green-lit);margin-bottom:8px;font-size:13px">Dicas de segurança</div>
+          <ul style="padding-left:14px;line-height:1.9;font-size:12px">
+            <li>Visite o animal pessoalmente antes de fechar o negócio</li>
+            <li>Exija a GTA (Guia de Trânsito Animal) atualizada</li>
+            <li>Confira a documentação de vacinação (aftosa, brucelose)</li>
+            <li>Nunca pague antecipado sem conhecer o vendedor</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="animal-cta-bar">
+      <div>
+        <div class="cta-price">${fmt(a.preco)}<span>/${a.unidade}</span></div>
+        ${a.quantidade>1?`<div class="cta-qty">${a.quantidade} cab. · Total ~${fmt(a.preco*a.quantidade)}</div>`:''}
+      </div>
+      <button class="btn btn-primary" style="white-space:nowrap" onclick="openWpp()">Contatar via WhatsApp</button>
+    </div>
+  </div>`;
+}
+
+function renderVendedor(id) {
+  const v=gv(id); if(!v) return '<div class="page"><p>Não encontrado.</p></div>';
+  const animais=ANIMAIS.filter(a=>a.vendedor_id===id);
+  return `<div class="page">
+    <div class="breadcrumb"><a onclick="navigate('buscar')">Buscar</a><span>›</span><span class="current">${v.nome}</span></div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div class="avatar" style="width:58px;height:58px;font-size:18px;flex-shrink:0;border:2px solid var(--c-border)">${v.foto}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="font-family:var(--f-display);font-size:17px;font-weight:800">${v.nome}</div>
+            ${v.verificado?'<span class="badge badge-gold">Verificado</span>':''}
+          </div>
+          <div style="color:var(--c-muted);font-size:12px;margin-top:3px">📍 ${v.cidade}, ${v.estado} &nbsp;·&nbsp; na plataforma desde ${v.desde}</div>
+          <div style="font-size:13px;margin-top:3px">${stars(v.avaliacao)} <strong>${v.avaliacao}</strong> &nbsp;(${v.avaliacoes} avaliações)</div>
+        </div>
+      </div>
+      <p style="color:var(--c-muted);font-size:13px;margin-top:12px;line-height:1.65">${v.bio}</p>
+      <div class="grid-2" style="margin-top:14px;gap:8px">
+        <div style="text-align:center;background:var(--c-surface);border-radius:var(--r-md);padding:12px"><div style="font-family:var(--f-display);font-size:22px;font-weight:800">${v.anuncios}</div><div style="font-size:11px;color:var(--c-muted)">Anúncios ativos</div></div>
+        <div style="text-align:center;background:var(--c-surface);border-radius:var(--r-md);padding:12px"><div style="font-family:var(--f-display);font-size:22px;font-weight:800">${v.vendas}</div><div style="font-size:11px;color:var(--c-muted)">Vendas realizadas</div></div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-bottom:12px">Anúncios de ${v.apelido}</div>
+    <div class="grid-listing">${animais.map(listingCard).join('')}</div>
+    ${animais.length===0?'<div style="text-align:center;padding:32px;color:var(--c-muted);font-size:14px">Nenhum anúncio ativo no momento</div>':''}
+  </div>`;
+}
+
+function renderDashboard() {
+  return `<div class="page">
+    <div class="page-header-row">
+      <div><div class="page-title">Meu Painel</div><div class="page-sub">Olá, João Raimundo.</div></div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('cadastrar')">Novo anúncio</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="stat-card"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><div class="stat-label">Anúncios</div><div class="stat-value">4</div><div class="stat-delta">0 pausados</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><div class="stat-label">Visualizações</div><div class="stat-value">846</div><div class="stat-delta">↑ 143 esta semana</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><div class="stat-label">Contatos</div><div class="stat-value">23</div><div class="stat-delta">3 não lidos</div></div>
+      <div class="stat-card"><svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg><div class="stat-label">Vendas</div><div class="stat-value">31</div><div class="stat-delta">↑ 4 esse mês</div></div>
+    </div>
+    <div class="grid-dash">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Atividade recente</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot green"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="tl-body"><div class="tl-date">há 2h</div><div class="tl-text"><strong>Paulo Vieira</strong> entrou em contato sobre <em>Garrote Nelore</em></div></div></div>
+          <div class="tl-item"><div class="tl-dot green"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="tl-body"><div class="tl-date">há 5h</div><div class="tl-text"><strong>Marcos Souza</strong> entrou em contato sobre <em>Garrote Nelore</em></div></div></div>
+          <div class="tl-item"><div class="tl-dot gold"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tl-body"><div class="tl-date">ontem</div><div class="tl-text">Anúncio <em>Ovelhas Santa Inês</em> atingiu 50 visualizações</div></div></div>
+          <div class="tl-item"><div class="tl-dot gold"><svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg></div><div class="tl-body"><div class="tl-date">há 3 dias</div><div class="tl-text">Venda concluída: <strong>8 garrotes</strong> para Fazenda do Coelho</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Performance dos anúncios</div>
+        ${getMeus().map(a=>`
+          <div style="margin-bottom:16px;cursor:pointer" onclick="navigate('animal',{id:${a.id}})">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <div style="font-size:13px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px">${a.nome}</div>
+              <span class="badge badge-green" style="font-size:10px;flex-shrink:0">Ativo</span>
+            </div>
+            <div style="font-size:11px;color:var(--c-muted);margin-bottom:5px">${a.visualizacoes} viz. · ${a.contatos} contatos</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,Math.round(a.visualizacoes/2))}%"></div></div>
+          </div>`).join('')}
+        <button class="btn btn-secondary btn-sm btn-full" style="margin-top:6px" onclick="navigate('meus-anuncios')">Ver todos os anúncios →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMeusAnuncios() {
+  const meus=getMeus();
+  return `<div class="page">
+    <div class="page-header-row">
+      <div><div class="page-title">Meus Anúncios</div><div class="page-sub">${meus.length} ativos</div></div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('cadastrar')">Novo</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${meus.map(a=>`
+      <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:64px;height:56px;border-radius:var(--r-sm);overflow:hidden;flex-shrink:0;background:var(--c-card-alt)">
+          <img src="${a.foto}" alt="${a.nome}" style="width:100%;height:100%;object-fit:cover;display:block">
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px;cursor:pointer;line-height:1.3" onclick="navigate('animal',{id:${a.id}})">${a.nome}</div>
+          <div style="font-size:11px;color:var(--c-muted);margin-top:2px">${a.cidade}/${a.estado} · ${a.criado_em}</div>
+          <div style="font-family:var(--f-display);font-size:16px;font-weight:800;color:var(--c-gold);margin-top:3px">${fmt(a.preco)}<span style="font-size:10px;color:var(--c-muted);font-family:var(--f-body);font-weight:400">/${a.unidade}</span></div>
+          <div style="font-size:11px;color:var(--c-muted);margin-top:2px">${a.visualizacoes} viz. · ${a.contatos} contatos</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Editar anúncio — em breve.')">Editar</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Anúncio pausado.')">Pausar</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:14px;padding:18px 16px;background:var(--c-card);border:1px dashed var(--c-border);border-radius:var(--r-lg);text-align:center;cursor:pointer" onclick="navigate('cadastrar')">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--c-dim)" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:0 auto 8px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <div style="font-weight:600;font-size:14px">Adicionar novo anúncio</div>
+      <div style="font-size:12px;color:var(--c-muted);margin-top:3px">Gratuito — pague só quando vender</div>
+    </div>
+  </div>`;
+}
+
+function renderCadastrar() {
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Novo Anúncio</div><div class="page-sub">Publicação gratuita. Pague comissão apenas ao fechar a venda.</div></div>
+    <div class="stepper" id="cadastroTabs">
+      <div class="step active" data-step="0"><div class="step-circle">1</div><div class="step-label">Animal</div></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="1"><div class="step-circle">2</div><div class="step-label">Fotos</div></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><div class="step-circle">3</div><div class="step-label">Local</div></div>
+    </div>
+    <div id="cadastroStep0">
+      <div class="form-group"><label class="form-label">Espécie *</label>
+        <select><option>Bovino</option><option>Caprino</option><option>Ovino</option><option>Equino</option><option>Suíno</option><option>Outro</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Raça *</label><input type="text" placeholder="Ex: Nelore, Girolando, Boer F1…" /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Sexo *</label><select><option>Macho</option><option>Fêmea</option><option>Misto</option></select></div>
+        <div class="form-group"><label class="form-label">Idade</label><input type="text" placeholder="Ex: 18 meses" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Peso médio</label><input type="text" placeholder="Ex: 380 kg" /></div>
+      <div class="form-group"><label class="form-label">Título do anúncio *</label><input type="text" placeholder="Ex: Garrote Nelore 18 meses — Lote 12 cabeças" /></div>
+      <div class="form-group"><label class="form-label">Descrição</label><textarea rows="4" placeholder="Descreva os animais: raça, estado de saúde, vacinações, manejo, GTA disponível…"></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        ${['GTA disponível','Vacinado','Vermifugado','A pasto','Com registro','NF disponível'].map(t=>`<span class="badge badge-dim" style="cursor:pointer;min-height:32px" onclick="showToast('Tag adicionada: ${t}')">${t}</span>`).join('')}
+      </div>
+      <button class="btn btn-primary btn-full" onclick="setTab(1, true)">Próximo: Fotos e preço →</button>
+    </div>
+    <div id="cadastroStep1" style="display:none">
+      <div style="background:var(--c-surface);border:1.5px dashed var(--c-border);border-radius:var(--r-lg);padding:32px 16px;text-align:center;margin-bottom:16px;cursor:pointer" onclick="showToast('Upload de fotos — disponível na versão completa.')">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="1.3" stroke-linecap="round" style="display:block;margin:0 auto 10px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <div style="font-weight:600;font-size:14px">Adicionar fotos</div>
+        <div style="font-size:12px;color:var(--c-muted);margin-top:4px">Anúncios com fotos recebem 3× mais contatos</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Preço (R$) *</label><input type="number" placeholder="0,00" inputmode="numeric" /></div>
+        <div class="form-group"><label class="form-label">Unidade</label><select><option>Por cabeça</option><option>Por kg</option><option>Por arroba</option><option>Lote fechado</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Quantidade disponível</label><input type="number" placeholder="1" inputmode="numeric" /></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" style="flex:1" onclick="setTab(0)">← Voltar</button>
+        <button class="btn btn-primary" style="flex:2" onclick="setTab(2, true)">Próximo →</button>
+      </div>
+    </div>
+    <div id="cadastroStep2" style="display:none">
+      <div class="form-group"><label class="form-label">Estado *</label>
+        <select><option>PE — Pernambuco</option><option>BA — Bahia</option><option>CE — Ceará</option><option>RN — Rio Grande do Norte</option><option>PB — Paraíba</option><option>GO — Goiás</option><option>MT — Mato Grosso</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Município *</label><input type="text" placeholder="Ex: Tabira" /></div>
+      <div class="form-group"><label class="form-label">WhatsApp para contato *</label><input type="tel" placeholder="+55 87 99999-9999" value="+55 87 98765-4321" inputmode="tel" /><div style="font-size:11px;color:var(--c-muted);margin-top:4px">Os compradores entrarão em contato diretamente por este número</div></div>
+      <div style="background:rgba(201,149,26,.07);border:1px solid rgba(201,149,26,.2);border-radius:var(--r-md);padding:12px;font-size:13px;color:var(--c-muted);margin-bottom:16px;line-height:1.5">
+        <strong style="color:var(--c-gold-lit)">Publicação gratuita.</strong> A NegociAgro cobra comissão apenas quando o negócio for concluído — sem custo adiantado.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" style="flex:1" onclick="setTab(1)">← Voltar</button>
+        <button class="btn btn-gold" style="flex:2" onclick="submitAnuncio()">Publicar anúncio</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderContatos() {
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Contatos</div><div class="page-sub">3 contatos · 2 não lidos</div></div>
+    ${CONTATOS.map(c=>{
+      const a=ga(c.animal_id);
+      const ini=c.nome.split(' ').map(n=>n[0]).join('').slice(0,2);
+      return `<div class="contact-card ${!c.lido?'unread':''}">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="avatar" style="width:40px;height:40px;flex-shrink:0">${ini}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+              <div style="font-weight:600;font-size:14px">${c.nome}${c.empresa?` <span style="font-size:11px;color:var(--c-muted);font-weight:400">· ${c.empresa}</span>`:''}${!c.lido?' <span class="badge badge-green" style="font-size:10px">Novo</span>':''}</div>
+              <div style="font-size:11px;color:var(--c-muted);flex-shrink:0">${c.quando}</div>
+            </div>
+            <div style="font-size:11px;color:var(--c-muted);margin-top:2px">📍 ${c.cidade}&nbsp;·&nbsp;<em>${a?a.nome:''}</em></div>
+            <p style="font-size:13px;margin-top:7px;color:${!c.lido?'var(--c-text)':'var(--c-muted)'};line-height:1.55">"${c.mensagem}"</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="showToast('Abrindo WhatsApp…')">Responder no WhatsApp</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Marcado como lido.')">Lido</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderPerfil() {
+  const v=gv(1);
+  return `<div class="page">
+    <div class="page-title" style="margin-bottom:16px">Meu Perfil</div>
+    <div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="avatar" style="width:54px;height:54px;font-size:18px;flex-shrink:0;border:2px solid var(--c-border)">${v.foto}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--f-display);font-size:17px;font-weight:800">${v.nome}</div>
+        <div style="color:var(--c-muted);font-size:12px;margin-top:2px">📍 ${v.cidade}, ${v.estado} · desde ${v.desde}</div>
+        <div style="font-size:12px;margin-top:2px">${stars(v.avaliacao)} ${v.avaliacao} · ${v.vendas} vendas realizadas</div>
+      </div>
+      <span class="badge badge-gold">Verificado</span>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-family:var(--f-display);font-size:15px;font-weight:700;margin-bottom:14px">Dados cadastrais</div>
+      <div class="form-group"><label class="form-label">Nome completo</label><input type="text" value="${v.nome}" /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Município</label><input type="text" value="${v.cidade}" /></div>
+        <div class="form-group"><label class="form-label">Estado</label><select><option>PE</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">WhatsApp</label><input type="tel" value="${v.telefone}" /></div>
+      <div class="form-group"><label class="form-label">Sobre você / Sua propriedade</label><textarea rows="3">${v.bio}</textarea></div>
+      <button class="btn btn-primary btn-full" onclick="showToast('Perfil atualizado.')">Salvar alterações</button>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--f-display);font-size:15px;font-weight:700;margin-bottom:14px">Verificação de conta</div>
+      ${[
+        {icon:'📱',label:'WhatsApp verificado',sub:v.telefone,ok:true},
+        {icon:'📄',label:'CPF / CNPJ',sub:'Adicione para aumentar a confiança dos compradores',ok:false},
+        {icon:'🏦',label:'Conta bancária',sub:'Necessário para receber pagamentos seguros pela plataforma',ok:false},
+      ].map(x=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--c-surface);border-radius:var(--r-md);margin-bottom:8px">
+        <span style="font-size:18px;flex-shrink:0">${x.icon}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:500;font-size:13px">${x.label}</div><div style="font-size:11px;color:var(--c-muted);margin-top:1px">${x.sub}</div></div>
+        ${x.ok?'<span class="badge badge-green" style="flex-shrink:0">OK</span>':'<button class="btn btn-secondary btn-sm" style="flex-shrink:0" onclick="showToast(\'Em breve.\')">Verificar</button>'}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderMapa() {
+  const por={};
+  ANIMAIS.forEach(a=>{por[a.estado]=por[a.estado]||[];por[a.estado].push(a);});
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Por Região</div><div class="page-sub">Encontre animais perto de você</div></div>
+    <div style="background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-xl);padding:24px 16px;text-align:center;margin-bottom:18px">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--c-dim)" stroke-width="1.2" stroke-linecap="round" style="display:block;margin:0 auto 10px"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <div style="font-family:var(--f-display);font-size:16px;font-weight:700;margin-bottom:4px">Mapa interativo</div>
+      <div style="color:var(--c-muted);font-size:13px">Disponível na versão completa. Explore por estado abaixo.</div>
+    </div>
+    <div class="grid-2 grid-region">
+      ${Object.entries(por).map(([estado,animais])=>`
+      <div style="background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:14px;cursor:pointer" onclick="navigate('buscar')">
+        <div style="font-family:var(--f-display);font-size:18px;font-weight:800;color:var(--c-green-lit)">${estado}</div>
+        <div style="font-size:12px;color:var(--c-muted);margin-top:2px">${animais[0].cidade}</div>
+        <div style="font-size:22px;font-weight:800;margin:10px 0;font-family:var(--f-display)">${animais.length}</div>
+        <div style="font-size:11px;color:var(--c-muted)">anúncio${animais.length>1?'s':''}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">
+          ${[...new Set(animais.map(a=>a.especie))].map(e=>`<span class="badge badge-dim" style="font-size:10px">${e}</span>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAjuda() {
+  const faq=[
+    {q:"Como anunciar meu animal?",r:"Acesse 'Novo Anúncio' e preencha as informações. A publicação é gratuita — você paga uma comissão somente quando a venda for concluída."},
+    {q:"Como entro em contato com o vendedor?",r:"Na tela do anúncio, toque em 'Entrar em contato via WhatsApp'. Você negocia diretamente com o vendedor, sem intermediários."},
+    {q:"O que é o selo 'Verificado'?",r:"Indica que o anúncio passou por revisão básica de dados pelo time NegociAgro. Sempre visite o animal e exija a GTA antes de fechar qualquer negócio."},
+    {q:"Qual é a comissão cobrada?",r:"Publicação sempre gratuita. Cobramos uma comissão sobre o valor da venda, conforme a tabela da plataforma. Sem custo adiantado."},
+    {q:"Como verificar meu perfil?",r:"Acesse Perfil > Verificação de conta. Adicione CPF/CNPJ para obter o selo de vendedor verificado e aumentar a confiança dos compradores."},
+    {q:"Em quais estados a plataforma opera?",r:"Iniciamos em PE, CE, BA, RN e PB (Nordeste) e GO e MT (Centro-Oeste). Expansão em andamento."},
+  ];
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Ajuda & FAQ</div><div class="page-sub">Perguntas frequentes</div></div>
+    ${faq.map((f,i)=>`<div class="faq-item"><div class="faq-q" onclick="toggleFaq(${i})"><span>${f.q}</span><span class="faq-arrow" id="fa${i}">›</span></div><div class="faq-a" id="fb${i}">${f.r}</div></div>`).join('')}
+    <div style="margin-top:22px;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-xl);padding:20px;text-align:center">
+      <div style="font-family:var(--f-display);font-size:16px;font-weight:700;margin-bottom:5px">Ainda com dúvidas?</div>
+      <div style="color:var(--c-muted);font-size:13px;margin-bottom:14px">Nossa equipe de suporte atende pelo WhatsApp</div>
+      <button class="btn btn-primary btn-full" onclick="showToast('Abrindo suporte…')">Falar com o suporte</button>
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════
+   INTERAÇÕES
+   ══════════════════════════════════════ */
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function handleSearch(v) { searchQuery=v; if(parseRoute().route!=='buscar') window.location.hash='#/buscar'; else render(); }
+function clearSearch()  { searchQuery=''; document.getElementById('globalSearch').value=''; render(); }
+function setFilter(f)   { activeFilter=f; render(); }
+let currentTab = 0;
+function setTab(n, validate=false) {
+  if (validate && n > currentTab && !validateStep(currentTab)) return;
+  currentTab = n;
+  [0,1,2].forEach(i => {
+    const s = document.getElementById(`cadastroStep${i}`);
+    const stepEl = document.querySelector(`[data-step="${i}"]`);
+    if (s) s.style.display = i === n ? '' : 'none';
+    if (stepEl) {
+      stepEl.classList.toggle('active', i === n);
+      stepEl.classList.toggle('done', i < n);
+    }
+  });
+}
+function validateStep(n) {
+  if (n === 0) {
+    const titulo = document.querySelector('#cadastroStep0 input[placeholder*="Título"]');
+    if (!titulo || !titulo.value.trim()) {
+      showToast('Preencha o título do anúncio para continuar.');
+      if (titulo) titulo.focus();
+      return false;
+    }
+  }
+  if (n === 1) {
+    const preco = document.querySelector('#cadastroStep1 input[type="number"]');
+    if (!preco || !preco.value || parseFloat(preco.value) <= 0) {
+      showToast('Informe o preço do animal.');
+      if (preco) preco.focus();
+      return false;
+    }
+  }
+  return true;
+}
+function submitAnuncio(){ showToast('Anúncio publicado com sucesso.'); setTimeout(()=>navigate('meus-anuncios'),700); }
+function openWpp() {
+  const {id}=parseRoute(); const a=id?ga(id):null; const v=a?gv(a.vendedor_id):VENDEDORES[0];
+  document.getElementById('wppInfo').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="avatar" style="width:44px;height:44px;flex-shrink:0;border:1.5px solid var(--c-border);font-size:14px">${v.foto}</div>
+      <div>
+        <div style="font-weight:600;font-size:15px">${v.apelido||v.nome} ${v.verificado?'<span class="badge badge-gold" style="font-size:10px">Verificado</span>':''}</div>
+        <div style="font-size:13px;color:var(--c-green-lit);font-weight:500;margin-top:3px">${v.telefone}</div>
+        <div style="font-size:11px;color:var(--c-muted);margin-top:2px">📍 ${v.cidade}, ${v.estado}</div>
+      </div>
+    </div>
+    ${a?`<div style="font-size:12px;color:var(--c-muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--c-border)">Anúncio: <em>${a.nome}</em></div>`:''}`;
+  document.getElementById('wppModal').classList.add('open');
+}
+function closeWpp() { document.getElementById('wppModal').classList.remove('open'); }
+function goWpp()    { showToast('Abrindo WhatsApp…'); closeWpp(); }
+function toggleFaq(i) { const b=document.getElementById(`fb${i}`); const a=document.getElementById(`fa${i}`); if(!b)return; const open=b.style.display!=='none'; b.style.display=open?'none':'block'; a.style.transform=open?'':'rotate(90deg)'; }
+function showToast(msg,dur=3000) {
+  const el=Object.assign(document.createElement('div'),{className:'toast-msg',textContent:msg});
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>{el.style.cssText='opacity:0;transition:opacity .25s';setTimeout(()=>el.remove(),260);},dur);
+}
+document.querySelectorAll('[data-route]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.route)));
+</script>
+</body>
+</html>
